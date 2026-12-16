@@ -11,8 +11,9 @@ keywords:
   - cloud inventory
 description: Query, deploy and manage AWS Cloud Control resources using SQL
 custom_edit_url: null
-image: /img/stackql-aws-provider-featured-image.png
+image: /img/stackql-awscc-provider-featured-image.png
 id: 'provider-intro'
+softwareApplication: true
 ---
 
 import CopyableCode from '@site/src/components/CopyableCode/CopyableCode';
