@@ -1,15 +1,13 @@
 name: Deploy to GitHub Pages
 
+# Builds and deploys the site on every push to main (a merged pull request is
+# a push to main), whatever the push changes.
 on:
   push:
     branches:
       - main
-    paths:
-      - 'website/**'      
-  # path filters cannot be evaluated on a branch-creation push (no `before`
-  # commit to diff against), so the initial push never triggers the deploy -
-  # workflow_dispatch covers that case, ad-hoc redeploys, and the menu-sync
-  # fan-out in stackql/docusaurus-config (gh workflow run)
+  # ad-hoc redeploys, and the menu-sync fan-out in stackql/docusaurus-config
+  # (gh workflow run)
   workflow_dispatch:
 
 jobs:
@@ -17,11 +15,13 @@ jobs:
     name: Build Docusaurus
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      # website/yarn.lock is written by the first `make website`; commit it
+      # before enabling this workflow (the install below is --frozen-lockfile).
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: yarn
@@ -36,7 +36,7 @@ jobs:
         working-directory: website
 
       - name: Upload Build Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: website/build # Ensure the path is correctly set to the Docusaurus build output
 
@@ -58,6 +58,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          working-directory: website/build # Ensures the correct directory is used for deployment
+        uses: actions/deploy-pages@v5
