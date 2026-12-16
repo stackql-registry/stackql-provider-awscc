@@ -10,7 +10,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage AWS resources using SQL
+description: "Query, deploy and manage the certificate_authority_activations resource in the awscc acmpca service using SQL"
 custom_edit_url: null
 image: /img/stackql-aws-provider-featured-image.png
 ---

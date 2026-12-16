@@ -10,7 +10,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage AWS resources using SQL
+description: "Query, deploy and manage the base_path_mappings resource in the awscc apigateway service using SQL"
 custom_edit_url: null
 image: /img/stackql-aws-provider-featured-image.png
 ---
