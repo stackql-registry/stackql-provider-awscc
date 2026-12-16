@@ -173,7 +173,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage AWS resources using SQL
+description: ${yamlString(`Query, deploy and manage ${providerName} ${serviceName} resources using SQL`)}
 custom_edit_url: null
 image: /img/stackql-aws-provider-featured-image.png
 ---
@@ -984,7 +984,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage AWS resources using SQL
+description: ${resourcePageDescription(resourceDescription, resourceName, serviceName)}
 custom_edit_url: null
 image: /img/stackql-aws-provider-featured-image.png
 ---
@@ -1035,6 +1035,90 @@ function getTypeFromRef(ref, components) {
     const schemaname = ref.split('/').pop();
     let schema = components[schemaname];
     return schema.type;
+}
+
+// Front matter descriptions (each page's meta description), as
+// @stackql/provider-utils 0.8.0 writes them for the other providers: a
+// resource page gets its description's first sentence, or a line naming
+// the resource and its service, so no two pages share a description.
+
+// Longest meta description a generated page carries; search engines cut
+// the snippet at about this length anyway.
+const META_DESCRIPTION_MAX = 160;
+
+// Words whose trailing period does not end a sentence.
+const NON_TERMINAL_ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|approx|incl|cf|inc|ltd|co|no)\.$/i;
+
+const HTML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+function decodeEntities(text) {
+    return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (match, entity) => {
+        if (entity[0] === '#') {
+            const code = entity[1] === 'x' || entity[1] === 'X' ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
+            const valid = Number.isFinite(code) && code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff);
+            return valid ? String.fromCodePoint(code) : match;
+        }
+        return HTML_ENTITIES[entity.toLowerCase()] ?? match;
+    });
+}
+
+// The first sentence: up to the first '.', '!' or '?' followed by
+// whitespace or the end, skipping abbreviations such as "e.g.". The whole
+// text when no sentence end is found.
+function firstSentence(text) {
+    const end = /[.!?](?=\s|$)/g;
+    let match;
+    while ((match = end.exec(text)) !== null) {
+        const sentence = text.slice(0, match.index + 1);
+        if (!NON_TERMINAL_ABBREVIATION.test(sentence)) return sentence;
+    }
+    return text;
+}
+
+// Plain text from a description that may carry HTML and Markdown, then its
+// first sentence, capped at META_DESCRIPTION_MAX characters on a word
+// boundary ("..." marks a cut). `fallback` when nothing is left.
+function metaDescription(text, fallback) {
+    const plain = decodeEntities(
+        String(text ?? '')
+            .replace(/<!--[\s\S]*?-->/g, ' ')
+            .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+            .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+            .replace(/<\/?(?:br|p|div|li|ul|ol|tr|td|th|table|tbody|thead|h[1-6]|blockquote|pre)\b[^>]*>/gi, ' ')
+            .replace(/<\/?[a-z][^>]*>/gi, '')
+            .replace(/`/g, '')
+            .replace(/\*\*/g, '')
+    )
+        .replace(/\s+/g, ' ')
+        .trim();
+    if (!plain) return fallback;
+
+    const sentence = firstSentence(plain);
+    if (sentence.length <= META_DESCRIPTION_MAX) return sentence;
+    const room = META_DESCRIPTION_MAX - 3;
+    let cut = sentence.slice(0, room + 1);
+    const space = cut.lastIndexOf(' ');
+    cut = space > 0 ? cut.slice(0, space) : sentence.slice(0, room);
+    return `${cut.replace(/[\s,;:.\-]+$/, '')}...`;
+}
+
+// A YAML double-quoted scalar: JSON string syntax is a subset of YAML's
+// double-quoted style, so colons, quotes and '#' cannot break the front
+// matter.
+function yamlString(value) {
+    return JSON.stringify(String(value));
+}
+
+// Descriptions this generator writes itself (see createResourceIndexContent).
+// They name the resource but not the service, so a resource name used in
+// several services (applications, clusters, ...) would repeat one meta
+// description; those pages get the fallback, which names both.
+const GENERATED_DESCRIPTION = /^(?:Creates, updates, deletes or gets |Expands all tag keys and values for |Lists <code>|Custom view of <code>|View of <code>)/;
+
+function resourcePageDescription(resourceDescription, resourceName, serviceName) {
+    const fallback = `Query, deploy and manage the ${resourceName} resource in the ${providerName} ${serviceName} service using SQL`;
+    if (GENERATED_DESCRIPTION.test(resourceDescription || '')) return yamlString(fallback);
+    return yamlString(metaDescription(resourceDescription, fallback));
 }
 
 function cleanDescription(description) {

@@ -10,7 +10,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage AWS resources using SQL
+description: "Query, deploy and manage the model_bias_job_definitions resource in the awscc sagemaker service using SQL"
 custom_edit_url: null
 image: /img/stackql-aws-provider-featured-image.png
 ---

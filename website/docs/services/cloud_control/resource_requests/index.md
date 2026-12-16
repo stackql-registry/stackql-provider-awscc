@@ -10,7 +10,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage AWS resources using SQL
+description: "For more information about Amazon Web Services Cloud Control API, see the Amazon Web Services Cloud Control API User Guide."
 custom_edit_url: null
 image: /img/stackql-aws-provider-featured-image.png
 ---
