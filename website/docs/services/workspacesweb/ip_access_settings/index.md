@@ -10,7 +10,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage AWS resources using SQL
+description: "Query, deploy and manage the ip_access_settings resource in the awscc workspacesweb service using SQL"
 custom_edit_url: null
 image: /img/stackql-aws-provider-featured-image.png
 ---
